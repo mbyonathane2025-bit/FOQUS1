@@ -1,1 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>FOQUS - Tienda</title>
+  <meta name="description" content="FOQUS Store: Innovación y tecnología con estilo."/>
+  <style>
+    :root {
+      --gris-carbon: #333333;
+      --blanco-humo: #F5F5F5;
+      --azul-petroleo: #2A3D45;
+      --verde-menta: #55B875;
+      --texto: var(--blanco-humo);
+      --fondo: var(--gris-carbon);
+      --panel: #2b2b2b;
+      --card: #2f2f2f;
+      --borde: #444;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      margin: 0;
+      padding: 20px;
+      transition: background 0.3s ease;
+    }
+    header {
+      background: var(--azul-petroleo);
+      padding: 18px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      color: var(--blanco-humo);
+      text-align: center;
+    }
+    h1 { margin: 0; font-size: 2rem; color: var(--verde-menta); }
+    p { margin: 6px 0; color: var(--blanco-humo); }
+    .filtros { margin-top: 10px; }
+    select {
+      background: var(--card);
+      color: var(--texto);
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+
+    #productos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .producto {
+      background: var(--card);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .producto:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .producto img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .button {
+      background: var(--verde-menta);
+      border: none;
+      color: #fff;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .button:hover {
+      background: #49a867;
+    }
+
+    .carrito {
+      background: var(--azul-petroleo);
+      padding: 18px;
+      border-radius: 12px;
+      margin-top: 30px;
+    }
+    #lista-carrito { list-style: none; padding: 0; margin: 10px 0 0; }
+    #lista-carrito li {
+      background: var(--card);
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .qty { display: flex; align-items: center; gap: 6px; }
+    .qty button {
+      border: 1px solid var(--borde);
+      background: transparent;
+      color: #fff;
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+    .remove {
+      background: #dc3545;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    .acciones button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+    .vaciar { background: #dc3545; color: #fff; }
+    .finalizar { background: var(--verde-menta); color: #fff; }
+
+    .pago {
+      margin-top: 16px;
+      background: var(--card);
+      padding: 12px;
+      border-radius: 10px;
+    }
+    .totales p { margin: 6px 0; }
+    .totales .total { font-size: 18px; color: var(--verde-menta); }
+
+    .hint {
+      background: #2f2f2f;
+      border: 1px dashed var(--borde);
+      padding: 10px;
+      border-radius: 8px;
+      color: var(--texto);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>FOQUS</h1>
+    <p>Tu enfoque en innovación y tecnología</p>
+
+    <div class="filtros">
+      <label for="categoria">Filtrar por categoría:</label>
+      <select id="categoria">
+        <option value="todos">Todos</option>
+        <option value="Hardware">Hardware</option>
+        <option value="Software">Software</option>
+        <option value="Accesorios">Accesorios</option>
+      </select>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="productos"></section>
+
+    <section class="carrito">
+      <h2>🛒 Carrito</h2>
+      <p><strong>Productos en carrito: <span id="cantidad-carrito">0</span></strong></p>
+      <ul id="lista-carrito"></ul>
+
+      <div class="totales">
+        <p>Subtotal: <strong id="subtotal-text">$0,00</strong></p>
+        <p>Descuento: <strong id="descuento-text">$0,00</strong></p>
+        <p>Impuestos: <strong id="impuestos-text">$0,00</strong></p>
+        <p class="total">Total: <strong id="total-text">$0,00</strong></p>
+      </div>
+
+      <div class="acciones">
+        <button id="btn-vaciar" class="vaciar">🧼 Vaciar</button>
+        <button id="btn-finalizar" class="finalizar">✅ Finalizar</button>
+      </div>
+
+      <div class="pago">
+        <h3>💳 Método de pago</h3>
+        <div id="paypal-button-container" style="margin-top:10px; display:none;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=USD&components=buttons"></script>
+  <script>
+    const MONEDA = 'USD';
+    const LOCALE = 'es-CO';
+    const TAX_RATE = 0.0;
+    const DESCUENTO = 0.0;
+    const productos = [];
+
+    let carrito = new Map();
+    const el = {
+      contProds: document.getElementById('productos'),
+      lista: document.getElementById('lista-carrito'),
+      subtotal: document.getElementById('subtotal-text'),
+      impuestos: document.getElementById('impuestos-text'),
+      descuento: document.getElementById('descuento-text'),
+      total: document.getElementById('total-text'),
+      cantidad: document.getElementById('cantidad-carrito'),
+      select: document.getElementById('categoria'),
+      btnVaciar: document.getElementById('btn-vaciar'),
+      btnFinal: document.getElementById('btn-finalizar'),
+      paypal: document.getElementById('paypal-button-container')
+    };
+    const money = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: MONEDA });
+
+    function renderProductos(lista){
+      el.contProds.innerHTML = '';
+      if (!lista.length) {
+        el.contProds.innerHTML = '<p class="hint">👋 No hay productos cargados aún.</p>';
+        return;
+      }
+      lista.forEach(p=>{
+        const card = document.createElement('article');
+        card.className = 'producto';
+        card.innerHTML = `
+          <img src="${p.img}" alt="${p.nombre}">
+          <h3>${p.nombre}</h3>
+          <p>Precio: <strong>${money.format(p.precio)}</strong></p>
+          <button class="button" data-add="${p.id}">Agregar al carrito</button>`;
+        el.contProds.appendChild(card);
+      });
+    }
+
+    function filtrar(){
+      const cat = el.select.value;
+      const data = cat === 'todos' ? productos : productos.filter(p => p.categoria === cat);
+      renderProductos(data);
+    }
+
+    function persist(){ localStorage.setItem('carrito', JSON.stringify([...carrito])); }
+    function load(){
+      const data = localStorage.getItem('carrito');
+      if (data) carrito = new Map(JSON.parse(data));
+    }
+
+    function totales(){
+      const subtotal = [...carrito.values()].reduce((a,i)=>a+i.precio*i.cantidad,0);
+      const desc = Math.min(DESCUENTO, subtotal);
+      const impuestos = +(subtotal * TAX_RATE).toFixed(2);
+      const total = +(subtotal - desc + impuestos).toFixed(2);
+      const cantidad = [...carrito.values()].reduce((a,i)=>a+i.cantidad,0);
+      return {subtotal, descuento:desc, impuestos, total, cantidad};
+    }
+
+    function pintarCarrito(){
+      el.lista.innerHTML = '';
+      carrito.forEach(it=>{
+        el.lista.innerHTML += `
+          <li>
+            <span>${it.nombre} — ${money.format(it.precio)} x ${it.cantidad}</span>
+            <div class="qty">
+              <button data-dec="${it.id}">−</button>
+              <span>${it.cantidad}</span>
+              <button data-inc="${it.id}">+</button>
+              <button class="remove" data-del="${it.id}">❌</button>
+            </div>
+          </li>`;
+      });
+      const {subtotal,descuento,impuestos,total,cantidad} = totales();
+      el.subtotal.textContent = money.format(subtotal);
+      el.descuento.textContent = money.format(descuento);
+      el.impuestos.textContent = money.format(impuestos);
+      el.total.textContent = money.format(total);
+      el.cantidad.textContent = cantidad;
+      el.paypal.style.display = total > 0 ? 'block' : 'none';
+      renderPayPal(total);
+    }
+
+    function add(id){
+      const p = productos.find(x=>x.id===id);
+      if (!p) return;
+      const it = carrito.get(id);
+      if (it) it.cantidad++; else carrito.set(id,{...p,cantidad:1});
+      persist(); pintarCarrito();
+    }
+    function dec(id){
+      const it = carrito.get(id);
+      if (!it) return;
+      it.cantidad--; if (it.cantidad<=0) carrito.delete(id);
+      persist(); pintarCarrito();
+    }
+    function del(id){ carrito.delete(id); persist(); pintarCarrito(); }
+
+    let paypalRenderedTotal=null;
+    function renderPayPal(total){
+      if (!window.paypal) return;
+      if (total<=0){paypalRenderedTotal=null;el.paypal.innerHTML='';return;}
+      if (paypalRenderedTotal===total) return;
+      paypalRenderedTotal=total;
+      el.paypal.innerHTML='';
+      paypal.Buttons({
+        createOrder:(data,actions)=>actions.order.create({purchase_units:[{amount:{value:total.toFixed(2)}}]}),
+        onApprove:(data,actions)=>actions.order.capture().then(()=>{alert('✅ Pago aprobado'); carrito.clear(); persist(); pintarCarrito();})
+      }).render('#paypal-button-container');
+    }
+
+    document.addEventListener('click', e=>{
+      const addBtn=e.target.closest('[data-add]'); if(addBtn) add(+addBtn.dataset.add);
+      const incBtn=e.target.closest('[data-inc]'); if(incBtn) add(+incBtn.dataset.inc);
+      const decBtn=e.target.closest('[data-dec]'); if(decBtn) dec(+decBtn.dataset.dec);
+      const delBtn=e.target.closest('[data-del]'); if(delBtn) del(+delBtn.dataset.del);
+    });
+    el.select.addEventListener('change', filtrar);
+    el.btnVaciar.addEventListener('click', ()=>{ if(confirm('¿Vaciar carrito?')){ carrito.clear(); persist(); pintarCarrito(); }});
+    el.btnFinal.addEventListener('click', ()=>{ if(carrito.size===0)return alert('Carrito vacío'); alert('Pedido confirmado'); carrito.clear(); persist(); pintarCarrito(); });
+
+    (function init(){ load(); filtrar(); pintarCarrito(); })();
+  </script>
+</body>
+</html>
 
